@@ -11,6 +11,7 @@ if (!JWT_SECRET) {
   throw new Error("JWT_SECRET_KEY (or JWT_SECRET) is required");
 }
 
+
 const cookieOptions: CookieOptions = {
   httpOnly: true,
   sameSite: "none",
@@ -18,9 +19,34 @@ const cookieOptions: CookieOptions = {
   maxAge: 24 * 60 * 60 * 1000,
 };
 
+//Validation functions
+const validateEmail = (email: string) =>
+  /^\S+@\S+\.\S+$/.test(email);
+
+const validatePassword = (password: string) =>
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password);
+
+const validateFullName = (fullName: string) =>
+  typeof fullName === "string" && fullName.length >= 2 && fullName.length <= 50;
+
+//User Registration Controllers
 export const registerUser = async (req: Request, res: Response) => {
   try {
     const { fullName, email, password } = req.body;
+
+    //Input validation
+     if (!validateFullName(fullName)) {
+      return res.status(400).json({ message: "Full name must be 2-50 characters" });
+    }
+    if (!validateEmail(email)) {
+      return res.status(400).json({ message: "Invalid email format" });
+    }
+    if (!validatePassword(password)) {
+      return res.status(400).json({
+        message:
+          "Password must be at least 8 characters, include uppercase, lowercase, number, and special character",
+      });
+    }
 
     // Check if user already exists
     const existingUser = await UserModel.findOne({ email });
@@ -41,22 +67,20 @@ export const registerUser = async (req: Request, res: Response) => {
 
     await newUser.save();
 
-    const token = jwt.sign({ id: newUser._id }, JWT_SECRET, {
-      expiresIn: "1d",
-    });
-
-    res
-      .cookie("token", token, cookieOptions)
-      .status(201)
-      .json({ message: "User registered successfully" });
+    res.status(201).json({ message: "User registered successfully" });
   } catch (error) {
     res.status(500).json({ message: "Internal server error" });
   }
 };
 
+//User Login Controllers
 export const loginUser = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
+
+    // Input validation
+    if (!validateEmail(email)) return res.status(400).json({ message: "Invalid email format" });
+    if (!password || password.length < 8) return res.status(400).json({ message: "Invalid password" });
 
     const user = await UserModel.findOne({ email });
 
@@ -81,6 +105,24 @@ export const loginUser = async (req: Request, res: Response) => {
   }
 };
 
+//User Logout Controllers
 export const logoutUser = (req: Request, res: Response) => {
   res.clearCookie("token", cookieOptions).json({ message: "Logged out" });
+};
+
+//Protected Route Middleware
+export const protectedRoute = (req: Request, res: Response, next: Function) => {
+  try {
+    const token = req.cookies.token;
+
+    if (!token) {
+      return res.status(401).json({ message: "No token provided" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+    (req as any).userId = (decoded as any).id;
+    next();
+  } catch (error) {
+    res.status(401).json({ message: "Invalid or expired token" });
+  }
 };

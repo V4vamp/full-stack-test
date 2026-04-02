@@ -3,6 +3,7 @@ import cors from "cors";
 import { connectDB } from "./database/db";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth";
+import tasksRoutes from "./routes/tasks.route";
 
 
 dotenv.config();
@@ -22,6 +23,7 @@ app.get("/api/test", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/tasks", tasksRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
