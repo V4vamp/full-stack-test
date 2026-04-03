@@ -1,23 +1,12 @@
-import mongoose, { Schema, models, model, InferSchemaType } from "mongoose";
-
-// export type Priority = "low" | "medium" | "high";
-
-// export type Status = "to do" | "in progress" | "done";
-
-// export type Task = {
-//   title: string;
-//   description: string;
-//   dueDate: Date;
-//   priority: Priority;
-//   status: Status;
-// };
-
-// import { InferSchemaType } from "mongoose";
-
-type Task = InferSchemaType<typeof taskSchema>;
+import { Schema, models, model, InferSchemaType, Types } from "mongoose";
 
 const taskSchema = new Schema(
   {
+    userId: {
+      type: Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
     title: {
       type: String,
       required: true,
@@ -39,12 +28,13 @@ const taskSchema = new Schema(
       type: String,
       enum: ["to do", "in progress", "done"],
       required: true,
-      default: "to do"
+      default: "to do",
     },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
+export type Task = InferSchemaType<typeof taskSchema>;
 export const TaskModel = models.Task || model("Task", taskSchema);

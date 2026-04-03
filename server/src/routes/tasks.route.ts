@@ -1,5 +1,5 @@
 import express from "express";
-import { verifyToken } from "../middleware/auth";
+import { protectedRoute } from "../controllers/user.ctrl";
 import {
   createTask,
   getTasks,
@@ -10,14 +10,14 @@ import {
 
 const router = express.Router();
 
-router.post("/", verifyToken, createTask);
+router.post("/", protectedRoute, createTask);
 
-router.get("/", verifyToken, getTasks);
+router.get("/", protectedRoute, getTasks);
 
-router.get("/:id", verifyToken, getTask);
+router.get("/:id", protectedRoute, getTask);
 
-router.put("/:id", verifyToken, updateTask);
+router.put("/:id", protectedRoute, updateTask);
 
-router.delete("/:id", verifyToken, deleteTask);
+router.delete("/:id", protectedRoute, deleteTask);
 
 export default router;
