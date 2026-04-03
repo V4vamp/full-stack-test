@@ -47,7 +47,7 @@ export default function Page() {
       <div className="auth-card">
         <div className="auth-header">
           <div className="auth-logo">✓</div>
-          <h1 className="auth-title">TaskFlow</h1>
+          <h1 className="auth-title">Tasker</h1>
           <p className="auth-subtitle">Create a new account</p>
         </div>
 

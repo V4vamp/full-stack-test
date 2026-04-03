@@ -1,4 +1,4 @@
-# Full Stack Task Manager
+# Full Stack Task Manager (Tasker)
 
 A full stack task management application built with **Next.js** (frontend) and **Express + MongoDB** (backend), featuring secure cookie-based authentication and per-user task isolation.
 
